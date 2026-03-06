@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据管理 - 交通事故热点分析系统</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.0.1">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            font-size: 0.9rem;
+        }
+        
+        table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 8px;
+            white-space: nowrap;
+        }
+        
+        table td {
+            padding: 10px 8px;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            margin: 0 2px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-bg);
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--light-text);
+        }
+        
+        .close:hover {
+            color: var(--danger-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-traffic-light"></i>
+            <span>交通事故热点分析系统 - 数据管理</span>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 操作工具栏 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-tools"></i>
+                操作工具栏
+            </div>
+            <div class="toolbar">
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-home"></i>
+                    返回主页
+                </a>
+                <button onclick="refreshData()" class="btn btn-primary">
+                    <i class="fas fa-sync"></i>
+                    刷新
+                </button>
+                <button onclick="batchDelete()" class="btn btn-warning">
+                    <i class="fas fa-trash-alt"></i>
+                    批量删除
+                </button>
+                <button onclick="clearAllData()" class="btn btn-danger">
+                    <i class="fas fa-eraser"></i>
+                    清空所有数据
+                </button>
+                <button onclick="clearClusters()" class="btn btn-warning">
+                    <i class="fas fa-broom"></i>
+                    清空聚类
+                </button>
+            </div>
+        </div>
+
+        <!-- 数据表格 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-table"></i>
+                事故数据列表
+                <span id="total-count" style="margin-left: 10px; color: var(--secondary-color);"></span>
+            </div>
+            
+            <div class="table-container">
+                <table id="accidents-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="select-all" class="checkbox"></th>
+                            <th>ID</th>
+                            <th>事故时间</th>
+                            <th>纬度</th>
+                            <th>经度</th>
+                            <th>事故类型</th>
+                            <th>严重程度</th>
+                            <th>伤亡人数</th>
+                            <th>天气</th>
+                            <th>路况</th>
+                            <th>地点</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 动态填充 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            <div class="pagination">
+                <button onclick="changePage(1)" class="btn btn-primary btn-sm">
+                    <i class="fas fa-angle-double-left"></i>
+                </button>
+                <button onclick="changePage(currentPage - 1)" class="btn btn-primary btn-sm">
+                    <i class="fas fa-angle-left"></i>
+                    上一页
+                </button>
+                <span>第 <strong id="current-page">1</strong> 页 / 共 <strong id="total-pages">1</strong> 页</span>
+                <button onclick="changePage(currentPage + 1)" class="btn btn-primary btn-sm">
+                    下一页
+                    <i class="fas fa-angle-right"></i>
+                </button>
+                <button onclick="changePage(totalPages)" class="btn btn-primary btn-sm">
+                    <i class="fas fa-angle-double-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑模态框 -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑事故记录</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                
+                <div class="form-group">
+                    <label>事故时间 *</label>
+                    <input type="datetime-local" id="edit-time" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>纬度 *</label>
+                    <input type="number" id="edit-lat" step="0.000001" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>经度 *</label>
+                    <input type="number" id="edit-lon" step="0.000001" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>事故类型</label>
+                    <select id="edit-type">
+                        <option value="追尾事故">追尾事故</option>
+                        <option value="侧翻事故">侧翻事故</option>
+                        <option value="碰撞事故">碰撞事故</option>
+                        <option value="刮擦事故">刮擦事故</option>
+                        <option value="人车事故">人车事故</option>
+                        <option value="其他事故">其他事故</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>严重程度</label>
+                    <select id="edit-severity">
+                        <option value="轻微">轻微</option>
+                        <option value="一般">一般</option>
+                        <option value="严重">严重</option>
+                        <option value="特别重大">特别重大</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>伤亡人数</label>
+                    <input type="number" id="edit-casualties" min="0" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label>天气状况</label>
+                    <input type="text" id="edit-weather">
+                </div>
+                
+                <div class="form-group">
+                    <label>路况</label>
+                    <input type="text" id="edit-road">
+                </div>
+                
+                <div class="form-group">
+                    <label>地点描述</label>
+                    <input type="text" id="edit-location">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" onclick="closeModal()" class="btn btn-primary">取消</button>
+                    <button type="submit" class="btn btn-success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/manage.js') }}?v=1.0.1"></script>
+</body>
+</html>
+

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv
+
+# 数据文件
+uploads/
+reports/
+auto_import/
+
+# 配置文件
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# 文档
+*.md
+!README.md
+
+# 测试
+tests/
+test_*.py
+
+# 其他
+.DS_Store
+Thumbs.db
+

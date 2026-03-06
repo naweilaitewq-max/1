@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交通事故热点分析系统</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=1.0.1">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-traffic-light"></i>
+            <span>交通事故热点分析系统</span>
+        </div>
+        <div style="margin-left: auto;">
+            <a href="/manage" class="btn btn-primary" style="text-decoration: none; color: white;">
+                <i class="fas fa-cog"></i>
+                数据管理
+            </a>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 统计卡片 -->
+        <div class="grid grid-3">
+            <div class="stat-card">
+                <i class="fas fa-car-crash" style="font-size: 2rem;"></i>
+                <div class="stat-value" id="total-accidents">0</div>
+                <div class="stat-label">事故总数</div>
+            </div>
+            
+            <div class="stat-card warning">
+                <i class="fas fa-fire" style="font-size: 2rem;"></i>
+                <div class="stat-value" id="total-hotspots">0</div>
+                <div class="stat-label">热点区域</div>
+            </div>
+            
+            <div class="stat-card danger">
+                <i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i>
+                <div class="stat-value" id="avg-severity">0</div>
+                <div class="stat-label">平均严重程度</div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-tools"></i>
+                操作面板
+            </div>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button id="upload-btn" class="btn btn-primary">
+                    <i class="fas fa-upload"></i>
+                    上传数据
+                </button>
+                <input type="file" id="file-input" accept=".csv,.xlsx,.xls" style="display: none;">
+                
+                <button id="train-btn" class="btn btn-success">
+                    <i class="fas fa-brain"></i>
+                    训练模型
+                </button>
+                
+                <button id="report-btn" class="btn btn-warning">
+                    <i class="fas fa-file-pdf"></i>
+                    生成报告
+                </button>
+                
+                <button id="refresh-btn" class="btn btn-primary">
+                    <i class="fas fa-sync"></i>
+                    刷新数据
+                </button>
+                
+                <a href="{{ url_for('upload.download_template') }}" class="btn btn-primary">
+                    <i class="fas fa-download"></i>
+                    下载模板
+                </a>
+            </div>
+            
+            <!-- 加载动画 -->
+            <div id="upload-loading" class="spinner-container" style="display: none;">
+                <div class="spinner"></div>
+                <p>上传中...</p>
+            </div>
+            <div id="train-loading" class="spinner-container" style="display: none;">
+                <div class="spinner"></div>
+                <p>训练中...</p>
+            </div>
+        </div>
+
+        <!-- 地图展示 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-map"></i>
+                热点地图
+            </div>
+            <div id="map-loading" class="spinner-container" style="display: none;">
+                <div class="spinner"></div>
+                <p>加载中...</p>
+            </div>
+            <div id="map"></div>
+        </div>
+
+        <!-- 图表展示 -->
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i>
+                    事故类型分布
+                </div>
+                <div class="chart-container">
+                    <canvas id="type-chart"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i>
+                    事故时段分布
+                </div>
+                <div class="chart-container">
+                    <canvas id="hour-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 热点列表 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list"></i>
+                热点区域排行榜
+            </div>
+            <table id="hotspots-table">
+                <thead>
+                    <tr>
+                        <th>排名</th>
+                        <th>事故数量</th>
+                        <th>严重程度</th>
+                        <th>主要类型</th>
+                        <th>主要时段</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 动态填充 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- 主JS文件 (添加版本号避免缓存) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=1.0.1"></script>
+</body>
+</html>
+
